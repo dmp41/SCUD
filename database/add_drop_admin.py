@@ -13,7 +13,7 @@ async def add_admin(ad_number, ad_name, lc_number, lc_adress):
 
 
 async def deactiv_admin(ad_number):
-    ''' Добавление администратора и замка'''
+    ''' Деактивация администратора '''
 
-    await DataBase.execute('UPDATE admins SET activ = 1 where name = $1', ad_number, execute=True)
+    await DataBase.execute('UPDATE admins SET activ = 1 where ph_number = $1', ad_number, execute=True)
 
