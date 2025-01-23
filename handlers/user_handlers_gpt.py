@@ -9,7 +9,7 @@ from config_data.config import load_config, Config
 from keyboards.keyboard_utils import main_menu_keyboard, send_ph_namber, cancel
 from lexicon.lexicon import user_menu, pay
 from database.add_drop_user import add_user, drop_user
-from database.serveses import check_user, check_admin, check_lock, check_admin_lock
+from database.serveses import check_user, check_admin, check_lock, check_admin_lock, quantity_users_lock
 import phonenumbers
 #import redis
 import redis.asyncio as redis
@@ -86,6 +86,8 @@ async def lc_ph_handler(message: Message, state: FSMContext):
             await state.update_data(lc_number=message.text)
             #exist_lock = await check_lock(message.text)
             user_data = await state.get_data()
+            number = await quantity_users_lock(user_data['lc_number'])
+            await state.update_data(number=number)
             admin_lock = await check_admin_lock(message.text, user_data['ad_number'])
             if admin_lock:
                 await message.answer(
@@ -111,6 +113,7 @@ async def add_or_drop_handler(message: Message, state: FSMContext):
         if phonenumbers.is_valid_number(phone_number):
             await state.update_data(us_number=message.text)
             user_data = await state.get_data()
+
             exist_user = await check_user(user_data['lc_number'], user_data['us_number'])
 
             if user_data['add_or_drop'] == 'Добавить пользователя':

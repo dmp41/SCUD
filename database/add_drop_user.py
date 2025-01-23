@@ -6,11 +6,9 @@ from database.serveses import quantity_users_lock, check_admin_lock
 async def add_user(kwargs):
     ''' Добавление пользователя'''
 
-    number = await quantity_users_lock(kwargs['lc_number'])
-
     await DataBase.execute('INSERT INTO users(ph_number, number, ad_number, lc_number) VALUES($1, $2, $3, $4)',
                            kwargs['us_number'],
-                           number,
+                           kwargs['number'],
                            kwargs['ad_number'],
                            kwargs['lc_number'],
                             execute=True)
