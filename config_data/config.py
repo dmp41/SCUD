@@ -19,6 +19,8 @@ class TgBot:
 @dataclass
 class AdminPhone:
     number: str            # Номер телефона администратора СКУД
+    login_sms: str         # Логин smsc
+    password_sms: str          # Пароль smsc
 
 @dataclass
 class Config:
@@ -44,6 +46,8 @@ def load_config(path: str | None = None) -> Config:
             db_password=env('DB_PASSWORD')
         ),
         ap=AdminPhone(
-            number=env('NUMBER')
+            number=env('NUMBER'),
+            login_sms=env('LOGIN_SMS'),
+            password_sms=env('PASSWORD_SMS')
         )
     )

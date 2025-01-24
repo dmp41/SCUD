@@ -1,12 +1,14 @@
 import aiohttp
 import asyncio
+from config_data.config import load_config, Config
 
+config: Config = load_config()
 
 API_URL = "https://smsc.ru/sys/send.php"
-LOGIN = "dmt2"  # Ваш логин в СМС-центре
-PASSWORD = "Dv213141"  # Ваш пароль или MD5-хэш пароля
+LOGIN = config.ap.login_sms  # Ваш логин в СМС-центре
+PASSWORD = config.ap.password_sms  # Ваш пароль или MD5-хэш пароля
 SENDER = "SKD-servis"  # Имя отправителя (если подключено)
-API_KEY ="b8fk1z-a1A6m6X7a8V8m2K3z4W7d7W757"
+
 async def send_sms(phone_number: str, message: str):
     """
     Отправляет SMS через СМС-центр
@@ -36,10 +38,15 @@ async def send_sms(phone_number: str, message: str):
             print(f"Произошла ошибка при отправке SMS: {e}")
 
 # Асинхронный запуск
-async def main_send_sms(ph_lock, ):
-    phone = "79016154674"  # Номер получателя
-    text = "Привет! Это тестовое сообщение через СМС-центр."
-    await send_sms(phone, text)
+async def add_send_sms(lc_namber, us_number, number):
+    #phone = "+79016154674"  # Номер получателя
+    text = f"1234#TEL00{us_number}#{number}#"
+    await send_sms(lc_namber, text)
+
+async def dell_send_sms(lc_namber, us_number):
+    #phone = "+79016154674"  # Номер получателя
+    text = f"1234#DEL00{us_number}#"
+    await send_sms(lc_namber, text)
 
 # Запуск события
 if __name__ == "__main__":
