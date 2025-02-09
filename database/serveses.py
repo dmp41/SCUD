@@ -50,3 +50,18 @@ async def check_user(ph_lock: str, ph_user: str) -> bool: # Принимаем �
         (f'''SELECT COUNT(*) FROM users        
          WHERE lc_number = $1 and ph_number = $2 ''', ph_lock, ph_user, fetchval=True)
     return count_user
+
+async def show_users() -> list: # Принимаем на входе телефоны админа и замка
+    ''' Вывод не активированных пользователей '''
+    no_activ_user = await DataBase.execute\
+        ('''SELECT * FROM users WHERE activ is Null ''', fetch=True)
+
+    return no_activ_user
+
+
+async def activ_users():  # Принимаем на входе телефоны админа и замка
+    ''' Вывод не активированных пользователей и их активация'''
+
+    await DataBase.execute \
+        ('''UPDATE users SET activ = 1 where activ is Null ''', execute=True)
+

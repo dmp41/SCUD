@@ -49,5 +49,5 @@ async def dell_send_sms(lc_namber, us_number):
     await send_sms(lc_namber, text)
 
 # Запуск события
-if __name__ == "__main__":
-    asyncio.run(main_send_sms())
+#if __name__ == "__main__":
+ #   asyncio.run(main_send_sms())

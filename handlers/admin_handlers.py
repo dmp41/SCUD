@@ -9,6 +9,7 @@ from keyboards.keyboard_utils import main_menu_keyboard, cancel
 from lexicon.lexicon import admin_menu
 import redis.asyncio as redis
 from database.add_drop_admin import add_admin, deactiv_admin
+from database.serveses import show_users, activ_users
 
 router: Router = Router()
 
@@ -53,17 +54,33 @@ async def list_tax(callback: CallbackQuery, state: FSMContext):
             text='Введите данные: тел.админа',
             reply_markup=cancel()
         )
-        await state.set_state(FSMFillForm.fill_list)
+    await state.set_state(FSMFillForm.fill_list)
 
 # Этот хэндлер будет срабатывать, если
 @router.message(StateFilter(FSMFillForm.fill_list))
 async def process_name_sent(message: Message, state: FSMContext):
     admin_data = await state.get_data()
     admin_list = message.text.split(',')
-    if admin_data == 'Добавить администратора':
+    print(admin_list)
+    if admin_data['add_or_deact'] == 'Добавить администратора':
         await add_admin(*admin_list)
         await message.answer('Спасибо! Администратор добавлен!')
     else:
         await deactiv_admin(message.text)
         await message.answer('Спасибо! Администратор деактивирован!')
     await state.clear()
+
+
+@router.message(IsAdmin(admin_ids), F.text == "show")
+async def admin_handler(message: Message) -> None:
+    list_users = await show_users()
+    if list_users:
+        list_users_show = [
+            (i["lc_number"], f"fdggdh{i['ph_number']}fgjhdkd{i['number']}")
+            for i in list_users
+        ]
+        text = "\n".join([f"{lc}: {desc}" for lc, desc in list_users_show])
+        await message.answer(text=text)
+        await activ_users()
+    else:
+        await message.answer(text='nothing')
