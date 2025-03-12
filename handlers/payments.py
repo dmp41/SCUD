@@ -42,12 +42,12 @@ async def successful_payment(message: Message):
      if user_data['add_or_drop'] == 'Добавить пользователя':
 
         await add_user(user_data)
-        await add_send_sms(user_data['lc_number'], user_data['us_number'], user_data['number'])
+        #await add_send_sms(user_data['lc_number'], user_data['us_number'], user_data['number'])
         await message.answer('Спасибо! ПОЛЬЗОВАТЕЛЬ успешно добавлен.')
      else:
 
          await drop_user(user_data['us_number'], user_data['lc_number'])
-         await dell_send_sms(user_data['lc_number'], user_data['us_number'])
+         #await dell_send_sms(user_data['lc_number'], user_data['us_number'])
          await message.answer('Спасибо! ПОЛЬЗОВАТЕЛЬ успешно удален.')
 
      await message.answer(f"Платеж на сумму {message.successful_payment.total_amount // 100}"

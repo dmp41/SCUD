@@ -9,7 +9,7 @@ from keyboards.keyboard_utils import main_menu_keyboard, cancel
 from lexicon.lexicon import admin_menu
 import redis.asyncio as redis
 from database.add_drop_admin import add_admin, deactiv_admin
-from database.serveses import show_users, activ_users
+from database.serveses import activ_users, show_users_add, show_users_dell
 
 router: Router = Router()
 
@@ -71,9 +71,9 @@ async def process_name_sent(message: Message, state: FSMContext):
     await state.clear()
 
 
-@router.message(IsAdmin(admin_ids), F.text == "show")
+@router.message(IsAdmin(admin_ids), F.text == "show_add")
 async def admin_handler(message: Message) -> None:
-    list_users = await show_users()
+    list_users = await show_users_add()
     if list_users:
         list_users_show = [
             (i["lc_number"], f"fdggdh{i['ph_number']}fgjhdkd{i['number']}")
@@ -82,5 +82,19 @@ async def admin_handler(message: Message) -> None:
         text = "\n".join([f"{lc}: {desc}" for lc, desc in list_users_show])
         await message.answer(text=text)
         await activ_users()
+    else:
+        await message.answer(text='nothing')
+
+@router.message(IsAdmin(admin_ids), F.text == "show_dell")
+async def admin_handler(message: Message) -> None:
+    list_users = await show_users_dell()
+    if list_users:
+        list_users_show = [
+            (i["lc_number"], f"fgjhdkd{i['number']}")
+            for i in list_users
+        ]
+        text = "\n".join([f"{lc}: {desc}" for lc, desc in list_users_show])
+        await message.answer(text=text)
+
     else:
         await message.answer(text='nothing')

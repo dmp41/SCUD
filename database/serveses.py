@@ -51,8 +51,8 @@ async def check_user(ph_lock: str, ph_user: str) -> bool: # Принимаем �
          WHERE lc_number = $1 and ph_number = $2 ''', ph_lock, ph_user, fetchval=True)
     return count_user
 
-async def show_users() -> list: # Принимаем на входе телефоны админа и замка
-    ''' Вывод не активированных пользователей '''
+async def show_users_add() -> list:
+    ''' Вывод пользователей для добавления'''
     no_activ_user = await DataBase.execute\
         ('''SELECT * FROM users WHERE activ is Null ''', fetch=True)
 
@@ -65,3 +65,9 @@ async def activ_users():  # Принимаем на входе телефоны 
     await DataBase.execute \
         ('''UPDATE users SET activ = 1 where activ is Null ''', execute=True)
 
+async def show_users_dell() -> list:
+    ''' Вывод пользователей для удаления'''
+    dell_user = await DataBase.execute\
+        ('''SELECT * FROM user_delete_number ''', fetch=True)
+
+    return dell_user
