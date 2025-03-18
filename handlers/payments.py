@@ -5,7 +5,7 @@ from config_data.config import Config, load_config
 from database.add_drop_user import add_user, drop_user
 import redis.asyncio as redis
 
-from database.redis_data import get_user_data
+from database.redis_data import get_red
 from serves.send_sms import add_send_sms, dell_send_sms
 router: Router = Router()
 
@@ -56,7 +56,7 @@ async def successful_payment(message: Message):
      #r = redis.Redis(decode_responses=True)
      #r1 = await r.get('user_data')
      #user_data = json.loads(r1)
-     user_data = await get_user_data()
+     user_data = await get_red('user_data')
 
      if user_data['add_or_drop'] == 'Добавить пользователя':
 

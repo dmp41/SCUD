@@ -1,6 +1,6 @@
 import json
 
-from database.redis_data import write_admin, get_admin, write_user_data
+from database.redis_data import write_red, get_red
 from handlers.admin_handlers import IsAdmin, admin_ids
 from aiogram.filters import BaseFilter, StateFilter, Command, CommandStart
 from aiogram.types import CallbackQuery, Message
@@ -49,7 +49,7 @@ async def menu_handler(message: Message, state: FSMContext):
     await bot.delete_message(chat_id=message.chat.id, message_id=message.message_id)
 
     if exist_admin:
-        await write_admin(contact)
+        await write_red(contact, 'admin_number')
         await message.answer(
             text='Выберите действие',
             reply_markup=main_menu_keyboard_1(*user_menu)
@@ -72,7 +72,7 @@ async def cancel_handler(callback: CallbackQuery, state: FSMContext):
 async def us_ph_handler(callback: CallbackQuery, state: FSMContext):
     await state.update_data(add_or_drop=callback.data)
     #user_data = await state.get_data()
-    admin = await get_admin()
+    admin = await get_red('admin_number')
     await state.update_data(ad_number=admin)
     exist_admin = await check_admin(admin)
 
@@ -108,7 +108,7 @@ async def add_or_drop_handler(message: Message, state: FSMContext):
             raise ValueError  # Вызываем исключение вручную для упрощения обработки
         await state.update_data(us_number=message.text)
         user_data = await state.get_data()
-        await write_user_data(user_data)
+        await write_red(user_data, 'user_data')
         exist_user = await check_user(user_data['lc_number'], user_data['us_number'])
 
         if user_data['add_or_drop'] == 'Добавить пользователя':
