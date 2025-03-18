@@ -1,18 +1,10 @@
 
 
-n=input()
+import redis
 
-
-def f(n):
-    sm = 0
-    s = str(n)
-    if len(str(n)) == 2:
-
-        return int(s[0]) + int(s[1])
-
-    for i in s:
-        sm+=int(i)
-    return f(sm)
-
-
-print(f(n))
+try:
+    r = redis.Redis(host="127.0.0.1", port=6379, db=0)
+    r.ping()
+    print("Connected to Redis!")
+except Exception as e:
+    print(f"Redis connection error: {e}")

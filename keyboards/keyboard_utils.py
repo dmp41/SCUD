@@ -28,6 +28,16 @@ def send_ph_namber() -> InlineKeyboardMarkup:
 def cancel():
     kb_builder: InlineKeyboardBuilder = InlineKeyboardBuilder()
     kb_builder.row(InlineKeyboardButton(
-        text='отменить',
+        text='отменить(в главное меню)',
         callback_data='cancel'))
     return kb_builder.as_markup()
+
+def main_menu_keyboard_1(*buttons: str) -> InlineKeyboardMarkup:
+    kb_builder: InlineKeyboardBuilder = InlineKeyboardBuilder()
+    # Наполняем клавиатуру кнопками-закладками в порядке возрастания
+    kb_builder.row(*[InlineKeyboardButton(
+        text=button,
+        callback_data=button) for button in buttons], width=1)
+
+    return kb_builder.as_markup()
+

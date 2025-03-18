@@ -30,7 +30,7 @@ async def check_admin(ph_admin: str) -> bool: # Принимаем на вход
          WHERE ph_number = $1 and activ = 0 ''', ph_admin, fetchval=True)
     return count_admin
 
-async def check_lock(ph_lock: str) -> bool: # Принимаем на входе телефоны админа
+async def check_lock(ph_lock: str) -> bool: # Принимаем на входе телефон замка
     ''' Проверка наличия устройства '''
     count_locks = await DataBase.execute\
         (f'''SELECT COUNT(*) FROM locks        
@@ -44,7 +44,7 @@ async def check_admin_lock(ph_lock: str, ph_admin: str) -> bool: # Приним�
          WHERE lc_number = $1 and ad_number = $2 ''', ph_lock, ph_admin, fetchval=True)
     return count_admin
 
-async def check_user(ph_lock: str, ph_user: str) -> bool: # Принимаем на входе телефоны админа и замка
+async def check_user(ph_lock: str, ph_user: str) -> bool: # Принимаем на входе телефоны пользователя и замка
     ''' Проверка наличия пользователя'''
     count_user = await DataBase.execute\
         (f'''SELECT COUNT(*) FROM users        
@@ -71,3 +71,10 @@ async def show_users_dell() -> list:
         ('''SELECT * FROM user_delete_number ''', fetch=True)
 
     return dell_user
+
+async def count_admin_locks(ph_admin: str) -> list: # Принимаем на входе телефон админа
+    ''' Проверка прав администратора для устройства'''
+    count_lc = await DataBase.execute\
+        (f'''SELECT lc_number FROM admins_locks        
+         WHERE ad_number = $1 ''', ph_admin, fetch=True)
+    return [record["lc_number"] for record in count_lc]

@@ -4,6 +4,8 @@ from aiogram.types import PreCheckoutQuery, Message, CallbackQuery
 from config_data.config import Config, load_config
 from database.add_drop_user import add_user, drop_user
 import redis.asyncio as redis
+
+from database.redis_data import get_user_data
 from serves.send_sms import add_send_sms, dell_send_sms
 router: Router = Router()
 
@@ -25,6 +27,22 @@ async def buy(callback: CallbackQuery, bot: Bot):
                            start_parameter="test-payment",
                            payload="test-invoice-payload")
 
+@router.message(F.text == "Далее")
+async def buy(message: Message):
+    bot = message.bot
+    if config.tg_bot.token_pay.split(':')[1] == 'TEST':
+        await message.answer("Тестовый платеж!!!")
+    # Рассчет стоимости подписки
+    PRICE = types.LabeledPrice(label=f"Добавление/удаление пользователя",
+                               amount=10000)
+    await bot.send_invoice(chat_id=message.chat.id,
+                           title="Добавление/удаление пользователя",
+                           description=f"Добавление / удаление пользователя устройства",
+                           provider_token=config.tg_bot.token_pay,
+                           currency="rub",
+                           prices=[PRICE],
+                           start_parameter="test-payment",
+                           payload="test-invoice-payload")
 # pre checkout  (must be answered in 10 seconds)
 @router.pre_checkout_query()
 async def pre_checkout_query(pre_checkout_query: PreCheckoutQuery, bot: Bot):
@@ -35,9 +53,10 @@ async def pre_checkout_query(pre_checkout_query: PreCheckoutQuery, bot: Bot):
 @router.message(F.successful_payment)
 async def successful_payment(message: Message):
 
-     r = redis.Redis(decode_responses=True)
-     r1 = await r.get('user_data')
-     user_data = json.loads(r1)
+     #r = redis.Redis(decode_responses=True)
+     #r1 = await r.get('user_data')
+     #user_data = json.loads(r1)
+     user_data = await get_user_data()
 
      if user_data['add_or_drop'] == 'Добавить пользователя':
 
@@ -50,7 +69,7 @@ async def successful_payment(message: Message):
          #await dell_send_sms(user_data['lc_number'], user_data['us_number'])
          await message.answer('Спасибо! ПОЛЬЗОВАТЕЛЬ успешно удален.')
 
-     await message.answer(f"Платеж на сумму {message.successful_payment.total_amount // 100}"
-                          f" {message.successful_payment.currency} прошел успешно!!!")
+     #await message.answer(f"Платеж на сумму {message.successful_payment.total_amount // 100}"
+                         # f" {message.successful_payment.currency} прошел успешно!!!")
 
 

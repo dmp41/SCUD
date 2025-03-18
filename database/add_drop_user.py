@@ -20,7 +20,7 @@ async def drop_user(user_ph, lock_ph):
          WHERE ph_number = $1 and lc_number = $2 ''', user_ph, lock_ph, fetchval=True)
     await DataBase.execute('''DELETE FROM users WHERE ph_number = $1 and lc_number = $2 ''',
                            user_ph, lock_ph, execute=True)
-    print(number,type(number))
+
     await DataBase.execute('INSERT INTO user_delete_number(number, lc_number) VALUES($1, $2)',
                            number, lock_ph, execute=True)
 
