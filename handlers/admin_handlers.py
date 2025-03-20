@@ -9,7 +9,7 @@ from keyboards.keyboard_utils import main_menu_keyboard, cancel
 from lexicon.lexicon import admin_menu
 import redis.asyncio as redis
 from database.add_drop_admin import add_admin, deactiv_admin
-from database.serveses import activ_users, show_users_add, show_users_dell
+from database.serveses import activ_users, show_users_add, show_users_dell, dell_users
 
 router: Router = Router()
 
@@ -95,6 +95,6 @@ async def admin_handler(message: Message) -> None:
         ]
         text = "\n".join([f"{lc}: {desc}" for lc, desc in list_users_show])
         await message.answer(text=text)
-
+        await dell_users()
     else:
         await message.answer(text='nothing')

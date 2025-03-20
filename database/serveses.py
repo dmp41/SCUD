@@ -12,8 +12,8 @@ async def quantity_users_lock(lock) -> str: #Принимаем на входе 
             fetchval=True) # Проверяем наличие освободившихся номеров
 
     if user_number:
-        await DataBase.execute('''DELETE FROM user_delete_number WHERE lc_number = $1 and number = $2 ''',
-                               lock, user_number, execute=True)
+        #await DataBase.execute('''DELETE FROM user_delete_number WHERE lc_number = $1 and number = $2 ''',
+                               #lock, user_number, execute=True)
         return user_number
     users_quantity = await DataBase.execute\
         ('''SELECT COUNT(*) FROM users 
@@ -21,6 +21,13 @@ async def quantity_users_lock(lock) -> str: #Принимаем на входе 
         lock, fetchval=True) #Вычисляе кол-во users
 
     return str(int(users_quantity) + 1).zfill(3)  #Возвращаем номер user для регистрации по СМС
+
+async def user_delete_number_dell(ls_number, number):
+    us_nb = await DataBase.execute('''SELECT COUNT(*) FROM user_delete_number 
+            WHERE lc_number = $1''',ls_number, fetchval=True)
+    if us_nb:
+        await DataBase.execute('''DELETE FROM user_delete_number WHERE lc_number = $1 and number = $2 ''',
+        ls_number, number, execute=True)
 
 
 async def check_admin(ph_admin: str) -> bool: # Принимаем на входе телефоны админа
@@ -30,12 +37,6 @@ async def check_admin(ph_admin: str) -> bool: # Принимаем на вход
          WHERE ph_number = $1 and activ = 0 ''', ph_admin, fetchval=True)
     return count_admin
 
-async def check_lock(ph_lock: str) -> bool: # Принимаем на входе телефон замка
-    ''' Проверка наличия устройства '''
-    count_locks = await DataBase.execute\
-        (f'''SELECT COUNT(*) FROM locks        
-         WHERE ph_number = $1 ''', ph_lock, fetchval=True)
-    return count_locks
 
 async def check_admin_lock(ph_lock: str, ph_admin: str) -> bool: # Принимаем на входе телефоны админа и замка
     ''' Проверка прав администратора для устройства'''
@@ -65,15 +66,27 @@ async def activ_users():  # Принимаем на входе телефоны 
     await DataBase.execute \
         ('''UPDATE users SET activ = 1 where activ is Null ''', execute=True)
 
+#async def show_users_dell() -> list:
+ #   ''' Вывод пользователей для удаления'''
+  #  dell_user = await DataBase.execute\
+   #     ('''SELECT * FROM user_delete_number ''', fetch=True)
+
+    #return dell_user
+
 async def show_users_dell() -> list:
     ''' Вывод пользователей для удаления'''
     dell_user = await DataBase.execute\
-        ('''SELECT * FROM user_delete_number ''', fetch=True)
+        ('''SELECT lc_number, number FROM users where activ = 2 ''', fetch=True)
 
     return dell_user
 
+async def dell_users():
+    ''' Удаление пользователей'''
+    await DataBase.execute('''DELETE FROM users where activ = 2 ''', execute=True)
+
+
 async def count_admin_locks(ph_admin: str) -> list: # Принимаем на входе телефон админа
-    ''' Проверка прав администратора для устройства'''
+    ''' Проверка прав администратора для устройств'''
     count_lc = await DataBase.execute\
         (f'''SELECT lc_number FROM admins_locks        
          WHERE ad_number = $1 ''', ph_admin, fetch=True)

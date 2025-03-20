@@ -9,7 +9,7 @@ from config_data.config import load_config, Config
 from keyboards.keyboard_utils import main_menu_keyboard, send_ph_namber, cancel
 from lexicon.lexicon import user_menu, pay
 from database.add_drop_user import add_user, drop_user
-from database.serveses import check_user, check_admin, check_lock, check_admin_lock, quantity_users_lock
+from database.serveses import check_user, check_admin, check_admin_lock, quantity_users_lock
 import phonenumbers
 #import redis
 import redis.asyncio as redis
