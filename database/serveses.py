@@ -77,12 +77,13 @@ async def show_users_dell() -> list:
     ''' Вывод пользователей для удаления'''
     dell_user = await DataBase.execute\
         ('''SELECT lc_number, number FROM users where activ = 2 ''', fetch=True)
-
+    await DataBase.execute \
+        ('''UPDATE users SET activ = 3 where activ = 2 ''', execute=True)
     return dell_user
 
 async def dell_users():
     ''' Удаление пользователей'''
-    await DataBase.execute('''DELETE FROM users where activ = 2 ''', execute=True)
+    await DataBase.execute('''DELETE FROM users where activ = 3 ''', execute=True)
 
 
 async def count_admin_locks(ph_admin: str) -> list: # Принимаем на входе телефон админа

@@ -1,6 +1,6 @@
 
 from database.redis_data import write_red, get_red
-from handlers.admin_handlers import IsAdmin, admin_ids
+
 from aiogram.filters import BaseFilter, StateFilter, Command, CommandStart
 from aiogram.types import CallbackQuery, Message
 from aiogram import Router, F, Bot, types
@@ -39,8 +39,11 @@ async def admin_check_handler(message: Message):
 @router.message(F.contact, StateFilter(default_state))
 async def menu_handler(message: Message, state: FSMContext):
     contact = message.contact.phone_number
+    contact = contact.strip()
+    if not contact.startswith("+"):
+        contact = "+" + contact
     exist_admin = await check_admin(contact)
-
+    print(contact)
     # Удаляем сообщение с контактом
     await bot.delete_message(chat_id=message.chat.id, message_id=message.message_id)
 

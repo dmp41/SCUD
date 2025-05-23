@@ -2,7 +2,7 @@ from aiogram.filters import BaseFilter, StateFilter, Command
 from aiogram.types import CallbackQuery, Message
 from config_data.config import load_config, Config
 from aiogram import Router, F, Bot
-#import redis
+from serves.check_owner import IsOwner
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import default_state, State, StatesGroup
 from keyboards.keyboard_utils import main_menu_keyboard, cancel
@@ -15,14 +15,7 @@ router: Router = Router()
 
 config: Config = load_config()
 
-admin_ids = config.tg_bot.admin_ids
 
-class IsAdmin(BaseFilter):
-    def __init__(self, admin_ids) -> None:
-        self.admin_ids = admin_ids
-
-    async def __call__(self, message: Message) -> bool:
-        return message.from_user.id in self.admin_ids
 
 
 class FSMFillForm(StatesGroup):
@@ -34,7 +27,7 @@ class FSMFillForm(StatesGroup):
 
 
 
-@router.message(IsAdmin(admin_ids), F.text == "admin")
+@router.message(IsOwner(), F.text == "admin")
 async def admin_handler(message: Message) -> None:
 
     await message.answer(text='Меню',
@@ -71,7 +64,7 @@ async def process_name_sent(message: Message, state: FSMContext):
     await state.clear()
 
 
-@router.message(IsAdmin(admin_ids), F.text == "show_add")
+@router.message(IsOwner(), F.text == "show_add")
 async def admin_handler(message: Message) -> None:
     list_users = await show_users_add()
     if list_users:
@@ -85,7 +78,7 @@ async def admin_handler(message: Message) -> None:
     else:
         await message.answer(text='nothing')
 
-@router.message(IsAdmin(admin_ids), F.text == "show_dell")
+@router.message(IsOwner(), F.text == "show_dell")
 async def admin_handler(message: Message) -> None:
     list_users = await show_users_dell()
     if list_users:
@@ -95,6 +88,6 @@ async def admin_handler(message: Message) -> None:
         ]
         text = "\n".join([f"{lc}: {desc}" for lc, desc in list_users_show])
         await message.answer(text=text)
-        await dell_users()
+        #await dell_users()
     else:
         await message.answer(text='nothing')
