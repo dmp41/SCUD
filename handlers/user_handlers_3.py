@@ -84,7 +84,7 @@ async def us_ph_handler(callback: CallbackQuery, state: FSMContext):
         await callback.message.answer('Вас нет в списке администраторов!')
 
 # Ввод номера устройства
-@router.callback_query(F.data.startswith("+79"))
+@router.callback_query(F.data.func(lambda data: data.replace(" ", "").startswith("+79")))
 async def lc_ph_handler(callback: CallbackQuery, state: FSMContext):
 
     await state.update_data(lc_number=callback.data)

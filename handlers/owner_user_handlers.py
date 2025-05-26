@@ -14,6 +14,8 @@ import phonenumbers
 #import redis
 import redis.asyncio as redis
 
+from serves.check_owner import IsOwner
+
 # Создаем Router
 router: Router = Router()
 config: Config = load_config()
@@ -25,15 +27,6 @@ class FSMFillForm(StatesGroup):
     fill_lc_number = State()  # Ожидание номера устройства
     fill_us_number = State()  # Ожидание номера пользователя
 
-
-# Команда /start
-@router.message(CommandStart(), StateFilter(default_state))
-async def admin_check_handler(message: Message):
-    await message.answer(
-        text='Нажмите на кнопку "ПОКАЗАТЬ МЕНЮ" в самом низу, '
-             'для подтверждения статуса администратора!',
-        reply_markup=send_ph_namber()
-    )
 
 
 # Кнопка "Отмена"
@@ -47,26 +40,19 @@ async def cancel_handler(callback: CallbackQuery, state: FSMContext):
 
 
 # Обработка отправленного контакта
-@router.message(F.contact, StateFilter(default_state))
+@router.message(IsOwner(), F.text == "user")
 async def menu_handler(message: Message, state: FSMContext):
-    contact = message.contact.phone_number
-    exist_admin = await check_admin(contact)
 
-    # Удаляем сообщение с контактом
-    await bot.delete_message(chat_id=message.chat.id, message_id=message.message_id)
+    await state.update_data(ad_number= '+79134067993')
+    await message.answer(
+        text='Выберите действие',
+        reply_markup=main_menu_keyboard(*user_menu)
+    )
 
-    if exist_admin:
-        await state.update_data(ad_number=contact)
-        await message.answer(
-            text='Выберите действие',
-            reply_markup=main_menu_keyboard(*user_menu)
-        )
-    else:
-        await message.answer('Вас нет в списке администраторов!')
 
 
 # Кнопка "Добавить пользователя" или "Удалить пользователя"
-@router.callback_query(F.data.in_(['Добавить пользователя', 'Удалить пользователя']))
+@router.callback_query(IsOwner(), F.data.in_(['Добавить пользователя', 'Удалить пользователя']))
 async def us_ph_handler(callback: CallbackQuery, state: FSMContext):
     await state.update_data(add_or_drop=callback.data)
     await callback.message.edit_text(
@@ -77,7 +63,7 @@ async def us_ph_handler(callback: CallbackQuery, state: FSMContext):
 
 
 # Ввод номера устройства
-@router.message(StateFilter(FSMFillForm.fill_lc_number))
+@router.message(IsOwner(), StateFilter(FSMFillForm.fill_lc_number))
 async def lc_ph_handler(message: Message, state: FSMContext):
     try:
         # Проверка номера телефона
@@ -88,55 +74,21 @@ async def lc_ph_handler(message: Message, state: FSMContext):
             user_data = await state.get_data()
             number = await quantity_users_lock(user_data['lc_number'])
             await state.update_data(number=number)
-            admin_lock = await check_admin_lock(message.text, user_data['ad_number'])
-            if admin_lock:
-                await message.answer(
-                    text='Спасибо! Теперь введите номер телефона ПОЛЬЗОВАТЕЛЯ, пример: +79998886655'
-                )
-                await state.set_state(FSMFillForm.fill_us_number)
-            else:
-                await message.answer('Нет доступа к УСТРОЙСТВУ с данным номером! Чтобы начать заново нажмите "ПОКАЗАТЬ МЕНЮ"'
-                                     , reply_markup=send_ph_namber() )
-                await state.clear()
+
+            await message.answer(
+                text='Спасибо! Теперь введите номер телефона ПОЛЬЗОВАТЕЛЯ, пример: +79998886655'
+            )
+            await state.set_state(FSMFillForm.fill_us_number)
+
         else:
             await message.answer('Некорректный номер телефона! Попробуйте снова.')
     except phonenumbers.phonenumberutil.NumberParseException:
         await message.answer('Ошибка: Введите корректный номер телефона, пример: +79998886655.')
 
 
-# Ввод номера пользователя
-#@router.message(IsAdmin(admin_ids), StateFilter(FSMFillForm.fill_us_number))
-async def add_or_drop_handler(message: Message, state: FSMContext):
-    try:
-        # Проверка номера телефона
-        phone_number = phonenumbers.parse(message.text, None)
-        if phonenumbers.is_valid_number(phone_number):
-            await state.update_data(us_number=message.text)
-            user_data = await state.get_data()
-
-            exist_user = await check_user(user_data['lc_number'], user_data['us_number'])
-
-            if user_data['add_or_drop'] == 'Добавить пользователя':
-                if exist_user:
-                    await message.answer('ПОЛЬЗОВАТЕЛЬ уже существует!')
-                else:
-                    await add_user(user_data)
-                    await message.answer('Спасибо! ПОЛЬЗОВАТЕЛЬ успешно добавлен.')
-            else:
-                if exist_user:
-                    await drop_user(user_data['us_number'], user_data['lc_number'])
-                    await message.answer('Спасибо! Поль успешно удален.')
-                else:
-                    await message.answer('Пользователя не существует на устройстве!')
-
-            await state.clear()
-        else:
-            await message.answer('Некорректный номер телефона! Попробуйте снова.')
-    except phonenumbers.phonenumberutil.NumberParseException:
-        await message.answer('Ошибка: Введите корректный номер телефона, пример: +79998886655.')
 
 
-@router.message(StateFilter(FSMFillForm.fill_us_number))
+@router.message(IsOwner(), StateFilter(FSMFillForm.fill_us_number))
 async def add_or_drop_handler(message: Message, state: FSMContext):
     try:
         # Проверка номера телефона
@@ -154,16 +106,14 @@ async def add_or_drop_handler(message: Message, state: FSMContext):
                     await message.answer('ПОЛЬЗОВАТЕЛЬ уже существует!Чтобы начать заново нажмите "ПОКАЗАТЬ МЕНЮ"'
                                      , reply_markup=send_ph_namber())
                 else:
-                    await message.answer('Перейти к оплате'
-                                         , reply_markup=main_menu_keyboard(*pay))
+                    await add_user(user_data)
 
             else:
                 if not exist_user:
                     await message.answer('Пользователя не существует на устройстве!'
                                          'Чтобы начать заново нажмите "ПОКАЗАТЬ МЕНЮ"', reply_markup=send_ph_namber())
                 else:
-                    await message.answer('Перейти к оплате'
-                                         , reply_markup=main_menu_keyboard(*pay))
+                    await drop_user(user_data['us_number'], user_data['lc_number'])
             await state.clear()
         else:
             await message.answer('Некорректный номер телефона! Попробуйте снова.')

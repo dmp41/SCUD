@@ -20,7 +20,8 @@ async def quantity_users_lock(lock) -> str: #Принимаем на входе 
             WHERE lc_number = $1''',
         lock, fetchval=True) #Вычисляе кол-во users
 
-    return str(int(users_quantity) + 1).zfill(3)  #Возвращаем номер user для регистрации по СМС
+    return str(int(users_quantity) + 2).zfill(3)  #Возвращаем номер user для регистрации по СМС
+
 
 async def user_delete_number_dell(ls_number, number):
     us_nb = await DataBase.execute('''SELECT COUNT(*) FROM user_delete_number 
