@@ -6,7 +6,7 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.fsm.storage.redis import RedisStorage, Redis
 from config_data.config import Config, load_config
-from handlers import owner_user_handlers, payments, admin_handlers, user_handlers_3
+from handlers import owner_user_handlers, payments, admin_handlers, user_handlers_3, user_handlers_free
 
 # Инициализируем логгер
 logger = logging.getLogger(__name__)
@@ -42,7 +42,7 @@ async def main():
     # Регистриуем роутеры
     logger.info('Подключаем роутеры')
     dp.include_router(owner_user_handlers.router)
-    dp.include_router(user_handlers_3.router)
+    dp.include_router(user_handlers_free.router)
     dp.include_router(admin_handlers.router)
   #  dp.include_router(test_access.router)
     dp.include_router(payments.router)
