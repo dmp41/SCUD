@@ -1,0 +1,26 @@
+import aiohttp
+import asyncio
+
+API_URL = "https://api.exolve.ru/messaging/v1/SendSMS"
+API_KEY = "Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJRV05sMENiTXY1SHZSV29CVUpkWjVNQURXSFVDS0NWODRlNGMzbEQtVHA0In0.eyJleHAiOjIwNTM3NTMxNjMsImlhdCI6MTczODM5MzE2MywianRpIjoiOWIxNGYzN2ItOTI2NC00NTVjLTgwNWUtZmI3ZWYyN2IwODkzIiwiaXNzIjoiaHR0cHM6Ly9zc28uZXhvbHZlLnJ1L3JlYWxtcy9FeG9sdmUiLCJhdWQiOiJhY2NvdW50Iiwic3ViIjoiZWIxNTI4Y2EtNWYyMy00ZDNmLTg5YjUtNjNkNTJmMjg2Zjk3IiwidHlwIjoiQmVhcmVyIiwiYXpwIjoiZTMwZTU0YmUtODhiNS00NjJkLWE5ODQtNjhiMWJjNjFmYmU1Iiwic2Vzc2lvbl9zdGF0ZSI6IjRhYmExYmI1LTdhMzktNDU5Yi1iM2I1LWJhYWI3YjFmNWZkNyIsImFjciI6IjEiLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsiZGVmYXVsdC1yb2xlcy1leG9sdmUiLCJvZmZsaW5lX2FjY2VzcyIsInVtYV9hdXRob3JpemF0aW9uIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJleG9sdmVfYXBwIHByb2ZpbGUgZW1haWwiLCJzaWQiOiI0YWJhMWJiNS03YTM5LTQ1OWItYjNiNS1iYWFiN2IxZjVmZDciLCJ1c2VyX3V1aWQiOiI2OTkwNTk5YS02YzZiLTQ2MjUtYTJkNy1iM2VkYWU4NmU1YTUiLCJlbWFpbF92ZXJpZmllZCI6ZmFsc2UsImNsaWVudEhvc3QiOiIxNzIuMTYuMTYxLjE5IiwiY2xpZW50SWQiOiJlMzBlNTRiZS04OGI1LTQ2MmQtYTk4NC02OGIxYmM2MWZiZTUiLCJhcGlfa2V5Ijp0cnVlLCJhcGlmb25pY2Ffc2lkIjoiZTMwZTU0YmUtODhiNS00NjJkLWE5ODQtNjhiMWJjNjFmYmU1IiwiYmlsbGluZ19udW1iZXIiOiIxMjc5OTgxIiwiYXBpZm9uaWNhX3Rva2VuIjoiYXV0MTZiODZhMDYtOGYyNS00NDAyLWJkZGUtNGYyMzE0ZTdjOTNmIiwicHJlZmVycmVkX3VzZXJuYW1lIjoic2VydmljZS1hY2NvdW50LWUzMGU1NGJlLTg4YjUtNDYyZC1hOTg0LTY4YjFiYzYxZmJlNSIsImN1c3RvbWVyX2lkIjoiODYwNDYiLCJjbGllbnRBZGRyZXNzIjoiMTcyLjE2LjE2MS4xOSJ9.Q-77SCBmESSUN0sgLJHjlYhf3uFP07V4KGNvRVLdev3QbsIyPFLy2cZqRADC0cfcF40cA5dC51jVbnIi4EJmLWxedXSkgCSvhJZIlNAQx_S5pVv4bvajR06d9OEIGpbTOGJZbE-k_nvDd2wCT4NpktL5Zi_4HCJIa4F_aKwQoFrUR_g_vDmfqhIv04mAtsLpQz6GwvmvBOLP-o45Bu1fXkpbx3o5xxFGDQ03TttgfqRu8s8ncPNl7r0RAtRDNGEeqNFqdOTuRFz0WTiRo1Z3PkUbgVhkVZZYaUADmR_Ws6xDXpughGGlecDKq8wzxeQwEOkF0zg5YYuQQbLHZSDMdQ"
+
+headers = {
+    "Authorization": API_KEY,
+    "Content-Type": "application/json"
+}
+
+async def send_sms(phone_number, message):
+    async with aiohttp.ClientSession() as session:
+        payload = {
+            "number": "79635613045",  # Ваш виртуальный номер Exolve
+            "destination": phone_number,
+            "text": message
+        }
+        async with session.post(API_URL, json=payload, headers=headers) as response:
+            return await response.json()
+
+async def main():
+    result = await send_sms("79134067993", "1234#ON#")
+    print(result)
+
+asyncio.run(main())
